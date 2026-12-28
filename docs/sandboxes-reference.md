@@ -2263,6 +2263,21 @@ CLI and SDK that compile Python or TypeScript/JavaScript tasks to WebAssembly an
 
 _Notes: Sits between Wasmtime (a bare runtime with no language toolchain) and Wassette (MCP-served Wasm components you must compile yourself): Capsule bundles the Python and JS-to-Wasm compilers and a per-task policy of files, hosts, env, fuel, memory and timeout. Unlike Pyodide it runs server-side on Wasmtime with fuel metering rather than in a browser. Maintained by a small French team; PyPI at 0.8.x._
 
+<a id="ref-cncf-wasmcloud"></a>
+#### CNCF wasmCloud
+
+**Maintainer:** wasmCloud community (CNCF Incubating) · **License:** Apache-2.0 · [Home](https://wasmcloud.com) · [Repo](https://github.com/wasmCloud/wasmCloud)
+
+Multi-tenant sandbox for WebAssembly components on Kubernetes or a local host, where each component reaches only the hosts, files, secrets and interfaces its workload spec grants.
+
+- **Isolation:** wasm
+- **Security properties:** credential-proxy, egress-allowlist
+- **Capabilities:** Runs components on Wasmtime; Kubernetes operator and Helm chart schedule them onto host pods; Multi-tenant - each workload gets its own memory and virtual network on a shared host, and namespaces can be held to their own host groups (allowSharedHosts=false); Outbound requests limited to allowedHosts per component; an empty list denies all; Loopback, link-local and cloud metadata addresses blocked by default; Host can swap a placeholder for the real secret on outgoing requests, bound to set destinations and routes, so the component never holds it; Per-workload memory, connection and file descriptor limits; wash CLI for building components and running them locally; embeddable Rust runtime (wash-runtime)
+- **Requirements:** Cross-platform for local use (wash); Kubernetes and NATS for cluster deployment
+- **Limitations:** Must compile to Wasm; More complex than standalone runtimes; Placeholder substitution is available in wash dev and to Rust embedders; Kubernetes Secrets are handed to the component, which can read them; Workloads on one host are separated by Wasmtime alone, and CPU is not shared fairly between them; the threat model advises a separate host group or node per mutually hostile tenant, and hosts are shared across namespaces by default
+
+_Notes: A multi-tenant sandbox, higher-level than Wasmtime or WasmEdge — it's an application platform, not just a runtime. Version 2 replaced the earlier lattice and provider model with a Kubernetes operator and in-process host plugins. The published THREAT_MODEL.md treats component code as hostile and lists what the sandbox does not cover. American Express engineers described building an internal functions platform on it at WasmCon 2024._
+
 <a id="ref-eryx"></a>
 #### Eryx
 
@@ -2291,20 +2306,6 @@ CPython compiled to WebAssembly providing browser-grade sandbox security for Pyt
 - **Limitations:** Python only; Not all C extensions supported; No native filesystem or network access; Performance overhead vs. native CPython
 
 _Notes: Good for sandboxing Python-only agent code execution where you need browser-grade isolation guarantees without running a VM._
-
-<a id="ref-wasmcloud"></a>
-#### wasmCloud
-
-**Maintainer:** wasmCloud community · **License:** Apache-2.0 · [Home](https://github.com/wasmCloud/wasmCloud)
-
-Application platform for building distributed Wasm applications with capability-based security.
-
-- **Isolation:** wasm
-- **Capabilities:** Distributed Wasm applications; Capability-based security model; Provider-based extensibility; Lattice networking
-- **Requirements:** Cross-platform; NATS for messaging
-- **Limitations:** Must compile to Wasm; More complex than standalone runtimes; Application platform, not just a runtime
-
-_Notes: Higher-level than Wasmtime or WasmEdge — it's an application platform, not just a runtime. Useful if building distributed agent systems with Wasm isolation._
 
 <a id="ref-wasmedge"></a>
 #### WasmEdge

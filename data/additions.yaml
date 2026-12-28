@@ -49,7 +49,7 @@
     - nsjail
     - Wasmtime
     - WasmEdge
-    - wasmCloud
+    - CNCF wasmCloud
     - Wassette
     - Pyodide
 
