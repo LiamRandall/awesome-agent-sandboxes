@@ -3507,6 +3507,44 @@
   adoption_effort: install
   deployment_model: local
 
+- name: Cosmonic Desktop
+  category: standalone
+  maintainer: Cosmonic
+  open_source: false
+  license: null
+  url: https://cosmonic.com/desktop/
+  repo_url: null
+  description: Desktop app that runs AI agents, MCP servers and other tools as WebAssembly components on wasmCloud, each starting with no files, network or credentials and getting only what it is granted.
+  isolation_type: [wasm]
+  security_properties: [credential-proxy, egress-allowlist, audit-log]
+  capabilities:
+    - Runs Pi, OpenAI Codex and Goose as sandboxed agents; the agent harness and each tool are separate components with separate grants
+    - Credential brokering for models - the host makes the model calls and holds the keys, so no key enters the agent
+    - Outbound network denied by default; each workload lists the hosts it may call (allowedHosts)
+    - An append-only session journal, stored as encrypted files, records each model call, tool call and result
+    - Runs MCP servers compiled to Wasm; images are digest-pinned and signature-checked on every start
+    - Coding agents such as Claude Code and Cursor connect over MCP to build and run code in a sandbox
+    - Custom agents and tools through the open-source Cosmonic Agent SDK (Apache-2.0, github.com/cosmonic-labs/agent-sdk)
+  requirements:
+    - macOS (Apple silicon or Intel), Windows, or Linux
+    - Agents and tools must be compiled to Wasm components
+  limitations:
+    - Public beta
+    - Closed source, built with wasmCloud (Apache-2.0); free for personal use
+    - Not a Linux environment, so no shell or package installs inside the sandbox
+    - Sandboxes what a connected coding agent builds, not the coding agent itself; Claude Code keeps running with the user's permissions
+    - Secrets granted to a tool as configuration are readable by that tool; only model keys always stay on the host
+    - Workloads on one host are separated by the Wasm runtime alone
+  notes: >-
+    Same Wasm component model as Wassette, which serves tools to an agent that
+    stays outside the sandbox; Desktop can also run the agent loop itself as a
+    component, with ported Codex and Pi harnesses published in the Agent SDK
+    repository. Built with wasmCloud (listed under WebAssembly runtimes). The same
+    agent images run on Kubernetes under Cosmonic Control.
+  isolation_tier: wasm
+  adoption_effort: install
+  deployment_model: local
+
 # =============================================================================
 # Self-Hosted Sandbox Platforms
 # =============================================================================
@@ -4355,6 +4393,48 @@
     development environments and agent runs from the same Workspace spec, closer in shape to Coder than to the
     Agent Sandbox (kubernetes-sigs) CRDs.
   isolation_tier: container
+  adoption_effort: install
+  deployment_model: kubernetes
+
+- name: Cosmonic Control
+  category: kubernetes
+  maintainer: Cosmonic
+  open_source: false
+  license: null
+  url: https://cosmonic.com/control/
+  repo_url: null
+  description: Enterprise distribution of wasmCloud for Kubernetes that runs agents and their tools as WebAssembly components, many to a host pod, with deny-by-default grants and credentials brokered by the host.
+  isolation_type: [wasm]
+  security_properties: [credential-proxy, egress-allowlist, audit-log]
+  capabilities:
+    - Each agent and each of its tools runs in its own Wasm sandbox inside shared host pods
+    - Outbound network denied by default; allowed hosts are declared per component in the workload manifest
+    - Credential brokering - host plugins hold the credentials for models, NATS and GitHub, and for Kafka once declared host-owned, and make the calls, so those credentials stay out of the component
+    - Host plugins authorize each call on the calling workload's identity and declared grants, down to individual Kafka topics
+    - Agent sessions are journaled to NATS JetStream, including each model and tool call
+    - Ships Kyverno and ValidatingAdmissionPolicy sets covering egress, registries, image digests, host interfaces and limits
+    - Load-balanced ingress with failover and weighted traffic splits; highly available by default on clusters of three or more nodes
+    - Releases carry Sigstore attestations, SPDX SBOMs and OpenVEX documents; air-gapped installation from an internal registry
+    - Bundled OpenTelemetry collector, Prometheus, Loki, Tempo and Perses dashboards
+  requirements:
+    - Kubernetes 1.24+ and Helm 3.8+
+    - Agents and tools must be compiled to Wasm components
+  limitations:
+    - Closed source, built with wasmCloud (Apache-2.0); has a free tier
+    - Agents and GPU hosts are marked experimental and are not yet covered by the vendor's security commitments
+    - Not a Linux environment, so no shell or package installs inside the sandbox
+    - Workloads on one host are separated by the Wasm runtime alone; the docs advise separate hosts for mutually hostile tenants
+    - Secrets granted to a component as configuration are readable by that component
+    - "Vendor claim: 1.75 million agents waiting for messages on one 64-core Arm server with 128 GB, about 70 KB each, measured with a mock model"
+  notes: >-
+    Built with wasmCloud (listed under WebAssembly runtimes). The other entries
+    in this section give each sandbox a pod, a gVisor or Kata runtime class, or
+    a microVM. Control packs many Wasm sandboxes into each host pod, trading
+    Linux compatibility for density and per-tool grants. Over wasmCloud alone it
+    adds the agent runtime, plugins that broker model, Kafka and GitHub
+    credentials, and ready-made admission policies. Host pods are ordinary pods,
+    so RBAC, NetworkPolicy and a gVisor runtime class still apply around them.
+  isolation_tier: wasm
   adoption_effort: install
   deployment_model: kubernetes
 

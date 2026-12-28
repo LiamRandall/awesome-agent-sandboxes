@@ -8,6 +8,7 @@ Curated articles, papers, and discussions on sandboxing AI agents.
 - [A field guide to sandboxes for AI](https://www.luiscardoso.dev/blog/sandboxes-for-ai) — Landscape overview covering the major approaches and when to use each
 - [Why sandboxing coding agents is harder than you think](https://martinalderson.com/posts/why-sandboxing-coding-agents-is-harder-than-you-think/) — Real-world challenges beyond "just use a container"
 - [Local AI Agent Sandboxes Compared](https://rywalker.com/research/local-agent-sandboxes) — Head-to-head comparison of local sandboxing options
+- [Sandboxing AI-Agent Code: Containers vs microVMs vs Wasm](https://cosmonic.com/ai-sandbox/compare/) — Compares VMs, containers, gVisor, microVMs, V8 isolates and Wasm on what hijacked code could still reach, including where Wasm is a poor fit (vendor-written; Cosmonic sells a Wasm sandbox)
 
 ## Practical Guides
 
@@ -15,6 +16,8 @@ Curated articles, papers, and discussions on sandboxing AI agents.
 - [Your Coding Agent Needs a Sandbox: Docker Sandbox vs Native vs DevContainers](https://shanedeconinck.be/posts/docker-sandbox-coding-agents/) — Comparison of Docker Sandboxes, native sandboxing, and devcontainers
 - [How to Safely Run AI Agents Like Cursor and Claude Code Inside a DevContainer](https://codewithandrea.com/articles/run-ai-agents-inside-devcontainer/) — DevContainer-based approach to agent isolation
 - [Running Agents on Kubernetes with Agent Sandbox](https://kubernetes.io/blog/2026/03/20/running-agents-on-kubernetes-with-agent-sandbox/) — Official K8s blog post on the kubernetes-sigs/agent-sandbox project
+- [How to Sandbox an MCP Server](https://cosmonic.com/mcp-security/sandbox-an-mcp-server/) — Tutorial that runs an MCP server as a Wasm component allowed to reach a single host, using Cosmonic Desktop (vendor-written)
+- [Remote Code Execution Example](https://cosmonic.com/docs/desktop/examples/sandboxing-remote-code-execution/) — Runs a vulnerable Rust zip extractor unpatched in a Wasm sandbox and attacks it with setuid, zip-slip and cloaking archives, with an unsandboxed run for comparison (vendor-written)
 
 ## Architecture and Design
 
@@ -22,6 +25,7 @@ Curated articles, papers, and discussions on sandboxing AI agents.
 - [LangChain's Approach To Sandboxing — Native Isolation vs Docker Containers](https://cobusgreyling.medium.com/langchains-approach-to-sandboxing-native-isolation-vs-docker-containers-746a60b265c1) — Framework-level sandboxing design decisions
 - [Sandboxing AI agents, 100x faster](https://blog.cloudflare.com/dynamic-workers/) — Cloudflare's V8 isolate approach to agent sandboxing
 - [How we made sandboxed coding agents 10x faster to start](https://imbue.com/product/containers/) — Performance engineering for sandbox startup latency
+- [Run fleets of agent sandboxes on Kubernetes](https://cosmonic.com/blog/agent-sandboxes-on-kubernetes/) — Compares one gVisor or Kata pod per agent with many Wasm sandboxes in shared host pods, including what admission policy can see and where the model key lives (vendor-written)
 
 ## Research
 
