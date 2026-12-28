@@ -545,7 +545,7 @@ Four views of the same landscape to help you find what fits.
 | **MicroVM** | Lightweight VMs (e.g., Firecracker) with fast startup and low overhead. | E2B, Modal, Runloop, Northflank, Fly Sprites, +38 more | Slightly weaker than full VMs; Linux-only for most options. |
 | **Container / User-space Kernel** | Shared kernel with namespace or syscall isolation (Docker, gVisor). | Daytona, Beam, OneCLI, agent-infra/sandbox, llm-sandbox, +42 more | Shared kernel means a kernel exploit can bypass isolation. |
 | **Process-level** | OS-level restrictions on a process (namespaces, LSMs, Seatbelt). | Claude Code Sandbox, OpenAI Codex Sandbox, pi-sandbox, loop, opencode-sandbox, +34 more | Weakest containment boundary; not for adversarial workloads. |
-| **Wasm / Language Runtime** | WebAssembly or V8 isolate sandboxing. | Cloudflare Dynamic Workers, monty, gbash, tinysandbox, Wasmtime, +7 more | Limited to specific runtimes; can't run arbitrary binaries. |
+| **Wasm / Language Runtime** | WebAssembly or V8 isolate sandboxing. | Cloudflare Dynamic Workers, monty, gbash, tinysandbox, Cosmonic Desktop, +8 more | Limited to specific runtimes; can't run arbitrary binaries. |
 
 #### How do I get started?
 
@@ -553,7 +553,7 @@ Four views of the same landscape to help you find what fits.
 |--------|---------------|----------|
 | **Zero-config** | Built into the agent — sandboxing is on by default with no setup. | Claude Code Sandbox, OpenAI Codex Sandbox |
 | **Sign up for a service** | Create an account and use a cloud API/SDK. No local infrastructure. | E2B, Daytona, Modal, Runloop, Northflank, +28 more |
-| **Install a tool** | Install a standalone tool or runtime on your machine. | pi-sandbox, loop, OneCLI, opencode-sandbox, Docker Sandboxes, +95 more |
+| **Install a tool** | Install a standalone tool or runtime on your machine. | pi-sandbox, loop, OneCLI, opencode-sandbox, Docker Sandboxes, +96 more |
 | **Compose building blocks** | Assemble from OS primitives or VM runtimes. Requires systems knowledge. | axern, mcp-runner, k7, cocoon sandbox, Wardyn, +19 more |
 
 #### Where does it run?
@@ -562,7 +562,7 @@ Four views of the same landscape to help you find what fits.
 |-------|---------------|----------|
 | **Built into agent** | Sandboxing ships with the agent itself. | Claude Code Sandbox, OpenAI Codex Sandbox, pi-sandbox, opencode-sandbox |
 | **Cloud managed** | Runs on someone else's infrastructure. | E2B, Daytona, Modal, Runloop, Northflank, +30 more |
-| **Local** | Runs on your machine, data stays local. | loop, Docker Sandboxes, nono, Anthropic sandbox-runtime (srt), NVIDIA OpenShell, +78 more |
+| **Local** | Runs on your machine, data stays local. | loop, Docker Sandboxes, nono, Anthropic sandbox-runtime (srt), NVIDIA OpenShell, +79 more |
 | **Self-hosted** | You host and manage the infrastructure. | OneCLI, temps, axern, mcp-runner, OpenSandbox, +22 more |
 | **Kubernetes** | Runs on a Kubernetes cluster. | Agent Sandbox (kubernetes-sigs), GKE Agent Sandbox, treadstone, openkruise/agents, sandbox0, +5 more |
 
@@ -572,9 +572,9 @@ An entry can have several. Classified from each entry's own description; an entr
 
 | Property | What it means | Entries | Examples |
 |----------|---------------|---------|----------|
-| **credential-proxy** | Real credentials stay outside the sandbox; a proxy or broker outside it applies them, so code inside holds no secret or only a placeholder. | 42 | E2B, Daytona, Modal, Vercel Sandbox, Cloudflare Dynamic Workers, +37 more |
-| **egress-allowlist** | Outbound network access can be limited to listed destinations (domains, hosts, CIDRs or request rules), enforced outside the workload. | 69 | E2B, Daytona, Modal, Vercel Sandbox, Cloudflare Dynamic Workers, +64 more |
-| **audit-log** | Agent actions or enforcement decisions (commands, file or network access, tool calls, allow/deny verdicts) are recorded to a persistent log. | 25 | Declaw, InstaVM, Islo, Claude Code Sandbox, OpenAI Codex Sandbox, +20 more |
+| **credential-proxy** | Real credentials stay outside the sandbox; a proxy or broker outside it applies them, so code inside holds no secret or only a placeholder. | 43 | E2B, Daytona, Modal, Vercel Sandbox, Cloudflare Dynamic Workers, +38 more |
+| **egress-allowlist** | Outbound network access can be limited to listed destinations (domains, hosts, CIDRs or request rules), enforced outside the workload. | 70 | E2B, Daytona, Modal, Vercel Sandbox, Cloudflare Dynamic Workers, +65 more |
+| **audit-log** | Agent actions or enforcement decisions (commands, file or network access, tool calls, allow/deny verdicts) are recorded to a persistent log. | 26 | Declaw, InstaVM, Islo, Claude Code Sandbox, OpenAI Codex Sandbox, +21 more |
 | **human-approval** | A person can approve or deny an individual action while the agent runs; the action waits for the decision. | 12 | Claude Code Sandbox, OpenAI Codex Sandbox, pi-sandbox, loop, OneCLI, +7 more |
 | **threat-detection** | Automated run-time detection of malicious or anomalous behavior, such as exfiltration scanning, reverse-shell detection or a model-based monitor, beyond static allow/deny rules. | 8 | Declaw, Claude Code Sandbox, OpenAI Codex Sandbox, code-on-incus, agent-glovebox, +3 more |
 | **syscall-observability** | The workload's system calls can be observed, logged or decided individually at run time by a component outside it. | 8 | loop, Anthropic sandbox-runtime (srt), agentsh, sevorix-lite, sandlock, +3 more |
@@ -662,6 +662,7 @@ Tools you install and run on your own machine to sandbox an agent or process: ho
 | [clawker](https://docs.clawker.dev) | Yes (AGPL-3.0-or-later) | container | Occupies the same Docker-wrapper slot as agent-glovebox and clampdown but inverts their emphasis by putting all enforcement at the network edge, with name-based rules matched at request time rather than IPs pinned in iptables (clampdown) and no kernel syscall filtering. The README's comparison table rates competitors including nono, Anthropic sandbox-runtime srt, and Docker Sandboxes, so treat its own column with the usual caution. Solo maintainer, about 50 GitHub stars at inclusion, pushes in the week of review; a Claude Code support plugin ships separately under MIT. |
 | [cleanroom](https://github.com/buildkite/cleanroom) | Yes | microvm, kvm | From Buildkite (established CI company). Strongest isolation in recent discovery batches — hardware VM boundary, not containers or namespaces. Credential proxy model is similar to nono (keys never enter the sandbox). cleanroom.yaml per-repo policy is a clean declarative approach. |
 | [code-on-incus](https://github.com/mensfeld/code-on-incus) | Yes (MIT) | container, seccomp | Goes beyond isolation into active defense — the monitoring daemon uses kernel-level nftables packet inspection to detect reverse shells, C2 callbacks, DNS tunneling, and data exfiltration patterns, then auto-pauses or kills the container. Supply-chain hardening (read-only git hooks) is a detail most sandboxes miss. |
+| [Cosmonic Desktop](https://cosmonic.com/desktop/) | No | wasm | Same Wasm component model as Wassette, which serves tools to an agent that stays outside the sandbox; Desktop can also run the agent loop itself as a component, with ported Codex and Pi harnesses published in the Agent SDK repository. Built with CNCF wasmCloud (listed under WebAssembly runtimes). The same agent images run on Kubernetes under Cosmonic Control. |
 | [cplt](https://github.com/navikt/cplt) | Yes (MIT) | seatbelt, landlock, seccomp, user-namespace | Backed by NAV, Norway's national welfare agency — rare institutional provenance in this space. The differentiator is the governance model: the policy file lives in version control, deny rules can only tighten, and loosening requires an explicit trust-acceptance workflow, making agent policy team-auditable in a way no other wrapper here offers. |
 | [cua](https://www.trycua.com) | Yes (MIT) | microvm | Provisions full graphical desktops for macOS, Windows, Linux, and Android — distinct from container/microVM sandboxes that only give Linux shells. One of few options that legally and performantly virtualizes macOS for agent workloads, via Apple Virtualization.framework on Apple Silicon. Designed for visual/UI-driven agents rather than code-execution agents. |
 | [Docker Sandboxes](https://docs.docker.com/ai/sandboxes/) | No | microvm | Very new (March 2026). Multi-agent support is notable — works with most major coding agents out of the box. The credential-injecting proxy and deny-by-default egress put it alongside cleanroom and matchlock as a microVM tool that keeps keys out of the guest. |

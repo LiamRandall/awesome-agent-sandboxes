@@ -832,6 +832,21 @@ Hardened Incus container sandbox with real-time nftables threat detection (rever
 
 _Notes: Goes beyond isolation into active defense — the monitoring daemon uses kernel-level nftables packet inspection to detect reverse shells, C2 callbacks, DNS tunneling, and data exfiltration patterns, then auto-pauses or kills the container. Supply-chain hardening (read-only git hooks) is a detail most sandboxes miss._
 
+<a id="ref-cosmonic-desktop"></a>
+### Cosmonic Desktop
+
+**Maintainer:** Cosmonic · **License:** Closed source · [Home](https://cosmonic.com/desktop/)
+
+Desktop app that runs AI agents, MCP servers and other tools as WebAssembly components on CNCF wasmCloud, each starting with no files, network or credentials and getting only what it is granted.
+
+- **Isolation:** wasm
+- **Security properties:** credential-proxy, egress-allowlist, audit-log
+- **Capabilities:** Runs Pi, OpenAI Codex and Goose as sandboxed agents; the agent harness and each tool are separate components with separate grants; Credential brokering for models - the host makes the model calls and holds the keys, so no key enters the agent; Outbound network denied by default; each workload lists the hosts it may call (allowedHosts); An append-only session journal, stored as encrypted files, records each model call, tool call and result; Runs MCP servers compiled to Wasm; images are digest-pinned and signature-checked on every start; Coding agents such as Claude Code and Cursor connect over MCP to build and run code in a sandbox; Custom agents and tools through the open-source Cosmonic Agent SDK (Apache-2.0, github.com/cosmonic-labs/agent-sdk)
+- **Requirements:** macOS (Apple silicon or Intel), Windows, or Linux; Agents and tools must be compiled to Wasm components
+- **Limitations:** Public beta; Closed source, built with CNCF wasmCloud (Apache-2.0); free for personal use; Not a Linux environment, so no shell or package installs inside the sandbox; Sandboxes what a connected coding agent builds, not the coding agent itself; Claude Code keeps running with the user's permissions; Secrets granted to a tool as configuration are readable by that tool; only model keys always stay on the host; Workloads on one host are separated by the Wasm runtime alone
+
+_Notes: Same Wasm component model as Wassette, which serves tools to an agent that stays outside the sandbox; Desktop can also run the agent loop itself as a component, with ported Codex and Pi harnesses published in the Agent SDK repository. Built with CNCF wasmCloud (listed under WebAssembly runtimes). The same agent images run on Kubernetes under Cosmonic Control._
+
 <a id="ref-cplt"></a>
 ### cplt
 
