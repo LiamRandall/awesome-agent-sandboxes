@@ -5320,30 +5320,36 @@
 
 - name: wasmCloud
   category: wasm-runtime
-  maintainer: wasmCloud community
+  maintainer: wasmCloud community (CNCF Incubating)
   open_source: true
   license: Apache-2.0
-  url: https://github.com/wasmCloud/wasmCloud
+  url: https://wasmcloud.com
   repo_url: https://github.com/wasmCloud/wasmCloud
-  description: Application platform for building distributed Wasm applications with capability-based security.
+  description: CNCF platform for running WebAssembly components on Kubernetes or a local host, where each component reaches only the hosts, files, secrets and interfaces its workload spec grants.
   isolation_type: [wasm]
-  security_properties: []
+  security_properties: [credential-proxy, egress-allowlist]
   capabilities:
-    - Distributed Wasm applications
-    - Capability-based security model
-    - Provider-based extensibility
-    - Lattice networking
+    - Runs components on Wasmtime; Kubernetes operator and Helm chart schedule them onto host pods
+    - Outbound requests limited to allowedHosts per component; an empty list denies all
+    - Loopback, link-local and cloud metadata addresses blocked by default
+    - Host can swap a placeholder for the real secret on outgoing requests, bound to set destinations and routes, so the component never holds it
+    - Per-workload memory, connection and file descriptor limits
+    - wash CLI for building components and running them locally; embeddable Rust runtime (wash-runtime)
   requirements:
-    - Cross-platform
-    - NATS for messaging
+    - Cross-platform for local use (wash)
+    - Kubernetes and NATS for cluster deployment
   limitations:
     - Must compile to Wasm
     - More complex than standalone runtimes
-    - Application platform, not just a runtime
+    - Placeholder substitution is available in wash dev and to Rust embedders; Kubernetes Secrets are handed to the component, which can read them
+    - Workloads on one host are separated by Wasmtime alone, and CPU is not shared fairly between them (threat model)
   notes: >-
     Higher-level than Wasmtime or WasmEdge — it's an application platform,
-    not just a runtime. Useful if building distributed agent systems with
-    Wasm isolation.
+    not just a runtime. Version 2 replaced the earlier lattice and provider
+    model with a Kubernetes operator and in-process host plugins. The published
+    THREAT_MODEL.md treats component code as hostile and lists what the sandbox
+    does not cover. American Express engineers described building an internal
+    functions platform on it at WasmCon 2024.
   isolation_tier: wasm
   adoption_effort: compose
   deployment_model: self-hosted
