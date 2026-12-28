@@ -832,6 +832,21 @@ Hardened Incus container sandbox with real-time nftables threat detection (rever
 
 _Notes: Goes beyond isolation into active defense — the monitoring daemon uses kernel-level nftables packet inspection to detect reverse shells, C2 callbacks, DNS tunneling, and data exfiltration patterns, then auto-pauses or kills the container. Supply-chain hardening (read-only git hooks) is a detail most sandboxes miss._
 
+<a id="ref-cosmonic-desktop"></a>
+### Cosmonic Desktop
+
+**Maintainer:** Cosmonic · **License:** Closed source · [Home](https://cosmonic.com/desktop/)
+
+Desktop app that runs AI agents, MCP servers and other tools as WebAssembly components on wasmCloud, each starting with no files, network or credentials and getting only what it is granted.
+
+- **Isolation:** wasm
+- **Security properties:** credential-proxy, egress-allowlist, audit-log
+- **Capabilities:** Runs Pi, OpenAI Codex and Goose as sandboxed agents; the agent harness and each tool are separate components with separate grants; The host makes the model calls and holds the model keys, so no key enters the agent; Outbound network denied by default; each workload lists the hosts it may call (allowedHosts); An append-only session journal, stored as encrypted files, records each model call, tool call and result; Runs MCP servers compiled to Wasm; images are digest-pinned and signature-checked on every start; Coding agents such as Claude Code and Cursor connect over MCP to build and run code in a sandbox; Custom agents and tools through the open-source Cosmonic Agent SDK (Apache-2.0, github.com/cosmonic-labs/agent-sdk)
+- **Requirements:** macOS (Apple silicon or Intel), Windows, or Linux; Agents and tools must be compiled to Wasm components
+- **Limitations:** Public beta; Closed source, built with wasmCloud (Apache-2.0); free for personal use; Not a Linux environment, so no shell or package installs inside the sandbox; Sandboxes what a connected coding agent builds, not the coding agent itself; Claude Code keeps running with the user's permissions; Secrets granted to a tool as configuration are readable by that tool; only model keys always stay on the host; Workloads on one host are separated by the Wasm runtime alone
+
+_Notes: Same Wasm component model as Wassette, which serves tools to an agent that stays outside the sandbox; Desktop can also run the agent loop itself as a component, with ported Codex and Pi harnesses published in the Agent SDK repository. Built with wasmCloud (listed under WebAssembly runtimes). The same agent images run on Kubernetes under Cosmonic Control._
+
 <a id="ref-cplt"></a>
 ### cplt
 
@@ -1691,6 +1706,21 @@ Self-hosted sandbox platform on Kubernetes and Octelium that runs each Workspace
 
 _Notes: Most credential-brokering entries substitute API keys into HTTP headers. Cordium uses Octelium's zero-trust access proxy, so the same secretless model covers SSH, PostgreSQL and kubectl, with an access decision on every request tied to the Workspace's identity. It positions itself against Daytona and E2B and serves human development environments and agent runs from the same Workspace spec, closer in shape to Coder than to the Agent Sandbox (kubernetes-sigs) CRDs._
 
+<a id="ref-cosmonic-control"></a>
+### Cosmonic Control
+
+**Maintainer:** Cosmonic · **License:** Closed source · [Home](https://cosmonic.com/control/)
+
+Enterprise distribution of wasmCloud for Kubernetes that runs agents and their tools as WebAssembly components, many to a host pod, each with its own deny-by-default grants.
+
+- **Isolation:** wasm
+- **Security properties:** credential-proxy, egress-allowlist, audit-log
+- **Capabilities:** Each agent and each of its tools runs in its own Wasm sandbox inside shared host pods; Outbound network denied by default; allowed hosts are declared per component in the workload manifest; Host plugins make model calls and hold the model keys, which never enter a component; Agent sessions are journaled to NATS JetStream, including each model and tool call; Ships Kyverno and ValidatingAdmissionPolicy sets covering egress, registries, image digests, host interfaces and limits; Air-gapped installation from an internal registry; Prometheus, Loki and Tempo observability included
+- **Requirements:** Kubernetes 1.24+ and Helm 3.8+; Agents and tools must be compiled to Wasm components
+- **Limitations:** Closed source, built with wasmCloud (Apache-2.0); has a free tier; Agents and GPU hosts are marked experimental and are not yet covered by the vendor's security commitments; Not a Linux environment, so no shell or package installs inside the sandbox; Workloads on one host are separated by the Wasm runtime alone; the docs advise separate hosts for mutually hostile tenants; Secrets granted to a component as configuration are readable by that component; Vendor claim: 1.75 million agents waiting for messages on one 64-core Arm server with 128 GB, about 70 KB each, measured with a mock model
+
+_Notes: Built with wasmCloud (listed under WebAssembly runtimes). The other entries in this section give each sandbox a pod, a gVisor or Kata runtime class, or a microVM. Control packs many Wasm sandboxes into each host pod, trading Linux compatibility for density and per-tool grants. Host pods are ordinary pods, so RBAC, NetworkPolicy and a gVisor runtime class still apply around them._
+
 <a id="ref-dam"></a>
 ### DAM
 
@@ -2295,16 +2325,17 @@ _Notes: Good for sandboxing Python-only agent code execution where you need brow
 <a id="ref-wasmcloud"></a>
 #### wasmCloud
 
-**Maintainer:** wasmCloud community · **License:** Apache-2.0 · [Home](https://github.com/wasmCloud/wasmCloud)
+**Maintainer:** wasmCloud community (CNCF Incubating) · **License:** Apache-2.0 · [Home](https://wasmcloud.com) · [Repo](https://github.com/wasmCloud/wasmCloud)
 
-Application platform for building distributed Wasm applications with capability-based security.
+CNCF platform for running WebAssembly components on Kubernetes or a local host, where each component reaches only the hosts, files, secrets and interfaces its workload spec grants.
 
 - **Isolation:** wasm
-- **Capabilities:** Distributed Wasm applications; Capability-based security model; Provider-based extensibility; Lattice networking
-- **Requirements:** Cross-platform; NATS for messaging
-- **Limitations:** Must compile to Wasm; More complex than standalone runtimes; Application platform, not just a runtime
+- **Security properties:** credential-proxy, egress-allowlist
+- **Capabilities:** Runs components on Wasmtime; Kubernetes operator and Helm chart schedule them onto host pods; Outbound requests limited to allowedHosts per component; an empty list denies all; Loopback, link-local and cloud metadata addresses blocked by default; Host can swap a placeholder for the real secret on outgoing requests, bound to set destinations and routes, so the component never holds it; Per-workload memory, connection and file descriptor limits; wash CLI for building components and running them locally; embeddable Rust runtime (wash-runtime)
+- **Requirements:** Cross-platform for local use (wash); Kubernetes and NATS for cluster deployment
+- **Limitations:** Must compile to Wasm; More complex than standalone runtimes; Placeholder substitution is available in wash dev and to Rust embedders; secrets passed as ordinary configuration are readable by the component; Workloads on one host are separated by Wasmtime alone, and CPU is not shared fairly between them (threat model)
 
-_Notes: Higher-level than Wasmtime or WasmEdge — it's an application platform, not just a runtime. Useful if building distributed agent systems with Wasm isolation._
+_Notes: Higher-level than Wasmtime or WasmEdge — it's an application platform, not just a runtime. Version 2 replaced the earlier lattice and provider model with a Kubernetes operator and in-process host plugins. The published THREAT_MODEL.md treats component code as hostile and lists what the sandbox does not cover._
 
 <a id="ref-wasmedge"></a>
 #### WasmEdge
