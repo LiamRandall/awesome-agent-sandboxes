@@ -4396,6 +4396,51 @@
   adoption_effort: install
   deployment_model: kubernetes
 
+- name: Cosmonic Control
+  category: kubernetes
+  maintainer: Cosmonic
+  open_source: false
+  license: null
+  url: https://cosmonic.com/control/
+  repo_url: null
+  description: Kubernetes-native platform for running WebAssembly workloads and agents, where each component gets its own deny-by-default sandbox inside shared host pods and the host brokers credentials.
+  isolation_type: [wasm]
+  security_properties: [credential-proxy, egress-allowlist, audit-log]
+  capabilities:
+    - Wasm components run as Kubernetes resources - an operator and Workload CRDs schedule them onto host pods, and an HTTPTrigger resource routes traffic to them
+    - Works with Helm, kubectl, GitOps, namespaces and RBAC, and scales with the Horizontal Pod Autoscaler or KEDA
+    - Outbound network denied by default; allowed hosts are declared per component in the workload manifest
+    - Credential brokering - host plugins hold the credentials for models, NATS and GitHub, and for Kafka once declared host-owned, and make the calls, so those credentials stay out of the component
+    - Host plugins authorize each call on the calling workload's identity and declared grants, down to individual Kafka topics
+    - Ships Kyverno and ValidatingAdmissionPolicy sets covering egress, registries, image digests, host interfaces, placement and limits
+    - Managed NATS messaging with TLS, authentication and backups on by default
+    - Load-balanced ingress with failover and weighted traffic splits; highly available by default on clusters of three or more nodes
+    - Bundled OpenTelemetry collector, Prometheus, Loki, Tempo and Perses dashboards
+    - Releases carry Sigstore attestations, SPDX SBOMs and OpenVEX documents; air-gapped installation from an internal registry
+    - Runs agents built with the open-source Cosmonic Agent SDK, each tool in its own sandbox, with model and tool calls journaled to NATS JetStream
+  requirements:
+    - Kubernetes 1.24+ and Helm 3.8+
+    - Workloads, agents and tools must be compiled to Wasm components
+  limitations:
+    - Closed source, built with CNCF wasmCloud (Apache-2.0); has a free tier
+    - Agents and GPU hosts are marked experimental and are not yet covered by the vendor's security commitments
+    - Not a Linux environment, so no shell or package installs inside the sandbox
+    - Workloads on one host are separated by the Wasm runtime alone; the docs advise separate hosts for mutually hostile tenants
+    - Secrets granted to a component as configuration are readable by that component
+    - "Vendor claim: 1.75 million agents waiting for messages on one 64-core Arm server with 128 GB, about 70 KB each, measured with a mock model"
+  notes: >-
+    Kubernetes-native Wasm: the other entries in this section give each sandbox
+    a pod, a gVisor or Kata runtime class, or a microVM, while Control packs many
+    Wasm sandboxes into each host pod, trading Linux compatibility for density
+    and per-component grants. Built with CNCF wasmCloud (listed under WebAssembly
+    runtimes), which supplies the runtime, operator and CRDs. Control adds
+    credential brokering plugins, ready-made admission policies, ingress, high
+    availability and the agent runtime. Host pods are ordinary pods, so
+    NetworkPolicy and a gVisor runtime class still apply around them.
+  isolation_tier: wasm
+  adoption_effort: install
+  deployment_model: kubernetes
+
 # =============================================================================
 # Development Environments
 # =============================================================================
